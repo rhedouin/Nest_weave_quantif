@@ -20,7 +20,7 @@
 \title{Colour mixing in zebra finch nests from top-view photographs\\[2pt]
 \large Pipeline, validation and first results}
 \author{Nest weave quantif project}
-\date{26 November 2026}
+\date{26 November 2026, revised 4 December 2026}
 
 \begin{document}
 \maketitle
@@ -36,7 +36,7 @@ that were never used for training, the classification is correct for \valacc{} o
 Colours form patches of a few centimetres. Mixing varies a lot from nest to nest (median per nest from
 \nestmixmin{} to \nestmixmax{}, where 0 means separate patches and 1 means random), but a pair does not
 mix the same way in its two nests. Second nests tend to be slightly more mixed, at every scale, but the
-effect is small and not robust. Later colours lie slightly
+effect is small and depends on how building time is modelled. Later colours lie slightly
 closer to the centre of the cup. The top view only shows the last layer of string, which limits
 what it can say about stratification.
 \end{abstract}
@@ -68,9 +68,39 @@ top, so that group hardly enters the mixing analyses.}
 \end{table}
 
 \paragraph{Inventory.} The photo files were matched to nests and sessions automatically, from file
-names and dates. Cohort~1 round~1 photos carry random three-digit codes and were matched with Marie's
-correspondence table. Duplicate files and entrance views were excluded. A round is the set of sessions
+names (pair number and date). Duplicate files and entrance views were excluded. A round is the set of sessions
 of a pair that are less than 45 days apart.
+
+\paragraph{Data revision (4 December 2026).} Marie corrected the top-view folder after the first version of
+this report. The photographs themselves are unchanged (identical pixels); only names, two dates and some
+EXIF tags changed:
+\begin{itemize}\setlength\itemsep{0pt}
+\item 24 cohort~1 round~1 photo files were renamed from random photo codes to pair numbers. They had already been
+matched to the right pairs through the correspondence table, so their assignment did not change;
+\item two photos of pair 304 were re-dated from August to May (02/08 $\to$ 08/05 and 15/08 $\to$ 15/05). They move from
+the pair's second nest to its first, which now has four sessions (02/05--13/06) like the second (11/08--23/09);
+\item 10 photos had only their EXIF tags changed (orientation or date), which the pipeline does not use;
+\item one duplicate second take was removed and another renamed (both were already excluded).
+\end{itemize}
+The whole pipeline was run again from the photographs: scale (identical on all photos), model retrained
+on the same rectangles (identical to v7f: 0 pixels differ), segmentation, metrics, validation and statistics.
+The class maps and all per-photo metrics are identical to the first version; only the nest and session of
+six photos of pair 304 changed. Its first nest now has mixing defined, so 38 nests (14 pairs with both nests)
+enter the mixing analyses instead of 37 (13). This is enough to strengthen the round effect slightly
+(Table~\ref{tab:revision}).
+
+\begin{table}[H]
+\centering\footnotesize
+\begin{tabular}{lccc}
+\toprule
+quantity & before (26 Nov.) & after (4 Dec.) & \\
+\midrule
+\csname @@input\endcsname tables/revision.tex
+\bottomrule
+\end{tabular}
+\caption{Key results before and after the correction of the top-view folder.}
+\label{tab:revision}
+\end{table}
 
 \section{Processing pipeline}
 
@@ -285,17 +315,22 @@ repeats the model at every scale.
 
 \begin{itemize}\setlength\itemsep{1pt}
 \item \textbf{Second nests tend to be more mixed} than first nests. The effect is positive at all ten
-scales (+0.02 to +0.08, largest around 12--26\,mm), but it reaches $p<0.05$ at one scale only (26\,mm cells,
-$p=0.035$). With ten scales tested, this is a trend, not a result. Round is also confounded with the colours
-available: every round-2 nest received red, while cohort~1 round~1 received nothing after the first egg.
-\item No difference between cohorts, and no trend with time within a nest (Figure~\ref{fig:trends}).
+scales (+0.03 to +0.09, largest around 12--26\,mm) and reaches $p<0.05$ at six of them ($p=0.019$--$0.050$).
+It is less solid than this suggests. It depends on how time is modelled: with one effect per photo number
+instead of a straight line in days, the round effect at 12\,mm is $+0.08$ ($p=0.10$), and on photos 1--3
+only it is $+0.09$ ($p=0.07$). The $p$-values are not corrected for the ten scales. Round is also confounded
+with the colours available: every round-2 nest received red, while cohort~1 round~1 received nothing after
+the first egg. It remains a trend to confirm.
+\item No difference between cohorts. Within a nest, mixing rises between the first photos (about $+0.10$
+from photo 1 to photos 2--4) and then levels off; a straight line in days, as in Table~\ref{tab:models},
+misses this rise (Figure~\ref{fig:trends}).
 \item \textbf{Where the variation lies.} The model splits the variation of the index into three levels:
   \begin{itemize}\setlength\itemsep{0pt}
   \item \emph{pair}: how much pairs differ on average. If it were large, the two nests of a pair would be alike;
   \item \emph{nest}: how much the two nests of the same pair differ;
   \item \emph{photo}: how much sessions of the same nest differ, including measurement error.
   \end{itemize}
-  At 12\,mm, nests account for 44\,\% (about $\pm0.10$ on the index) and photos for 56\,\% (about $\pm0.11$). New
+  At 12\,mm, nests account for 46\,\% (about $\pm0.10$ on the index) and photos for 54\,\% (about $\pm0.11$). New
   string keeps covering the top between sessions, so photos of one nest vary a lot. Pairs account for 0\,\% at
   every scale: knowing the pair does not predict how mixed its nest is. A variance cannot be negative, so the
   estimate stops at 0. With few pairs this means ``not detectable'', not ``proven to be zero''
@@ -332,8 +367,8 @@ nest, black: median). Missing points: mixing not defined because one colour cove
 Do pairs have their own way of mixing, kept from one nest to the next? Repeatability was measured on the
 mean per nest, for pairs where the metric is defined on both nests (Table~\ref{tab:rep},
 Figure~\ref{fig:pairs}). There is no sign of it: repeatability is around zero, and so is the
-correlation between first and second nests. With 13 pairs the confidence intervals are wide, so a
-moderate repeatability (up to about 0.4) cannot be excluded. Pair 208 stands out: its first nest was
+correlation between first and second nests. With 14 pairs the confidence intervals are wide, so a
+moderate repeatability (up to about 0.3) cannot be excluded. Pair 208 stands out: its first nest was
 grouped (black over white), its second very mixed.
 
 \begin{table}[H]
@@ -406,6 +441,8 @@ works on side views; the string-detection stage needs about 10--15 annotated sid
 \item \texttt{top\_metrics.py}: segmentation and metrics;
 \item \texttt{stats\_top.py}: models;
 \item \texttt{make\_top\_report.py}: all figures and numbers of this report.
+\item \texttt{repredict\_validation.py}: predictions at the validation points after re-segmenting;
+\item old $\to$ new photo names: \texttt{metadata/top\_renames\_20261204.csv}; first version of all outputs in \texttt{outputs/archive/2026-12-04\_avant\_maj\_05Top/}.
 \end{itemize}
 Per-photo metrics: \texttt{outputs/top/metrics\_v7f.csv}.
 

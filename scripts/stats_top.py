@@ -32,8 +32,8 @@ ROOT = Path(__file__).resolve().parents[1]
 N_BOOT = 2000
 
 
-def load(tag):
-    d = pd.read_csv(ROOT / f"outputs/top/metrics_{tag}.csv", dtype={"pair": str})
+def load(tag, path=None):
+    d = pd.read_csv(path or ROOT / f"outputs/top/metrics_{tag}.csv", dtype={"pair": str})
     d["date"] = pd.to_datetime(d.date)
     d["days"] = (d.date - d.groupby("nest_id").date.transform("min")).dt.days
     d["cohort"] = d.cohort.astype(str)

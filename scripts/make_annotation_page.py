@@ -12,16 +12,19 @@ The page exports one JSON with the rectangles ({path: [{cls, box}]}, the format
 of annotations/pixel_rects.json) and the manual rulers ({path: {pts, mm}}).
 """
 import json
+import sys
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from nestweave.renames import canonical  # noqa: E402  (05_Top renamed on 2026-12-04)
 # pairs whose nests may be used for training; every other pair is kept for validation
 TRAIN_PAIRS = {"101", "104", "107", "202", "204", "206", "303", "308", "310"}
 TRAIN_IMAGES = [  # chosen to cover colours, both reds, black, gold material, tags, vignetting, focal
     "05_Top/104_top_20251107.JPG",   # C1R1 orange, pink tag
-    "05_Top/178_top_20251118.JPG",   # C1R1 (pair 107) orange, eggs, tag
+    "05_Top/107_top_20251118.JPG",   # C1R1 (pair 107; was 178_top_20251118) orange, eggs, tag
     "05_Top/101_top_20260518.JPG",   # yellow + raspberry red, eggs
     "05_Top/104_top_20260419.JPG",   # raspberry red, orange, yellow
     "05_Top/107_top_20260413.JPG",   # vignetting, orange / yellow
@@ -54,7 +57,7 @@ GATE = {"min_rows": 5, "max_resid": 0.02, "max_focal_dev": 0.12}
 def measured():
     out = set()
     for f in sorted((ROOT / "annotations").glob("annotations_top_*.json")):
-        out |= set(json.loads(f.read_text()).get("ruler", {}))
+        out |= {canonical(k) for k in json.loads(f.read_text()).get("ruler", {})}
     return out
 
 

@@ -10,48 +10,48 @@ cohort round
        2         21    0.67
 2      1         14    0.50
        2         25    0.74
-3      1         16    0.66
-       2         25    0.72
+3      1         18    0.64
+       2         23    0.75
 
-### mix_12mm ~ C(cohort) + C(round) + days   (104 photos, 37 nids, 24 couples)
+### mix_12mm ~ C(cohort) + C(round) + days   (104 photos, 38 nids, 24 couples)
                   coef      ES       p              IC95
-Intercept       0.5570  0.0549  0.0000   [0.449 ; 0.665]
-C(cohort)[T.2]  0.0007  0.0532  0.9896  [-0.104 ; 0.105]
-C(cohort)[T.3]  0.0662  0.0539  0.2196  [-0.039 ; 0.172]
-C(round)[T.2]   0.0809  0.0437  0.0639  [-0.005 ; 0.167]
-days            0.0010  0.0008  0.1924  [-0.000 ; 0.002]
-variance : couple 0.0000 (0%), nid (dans couple) 0.0097 (44%), photo (résidu) 0.0124 (56%)
+Intercept       0.5508  0.0542  0.0000   [0.445 ; 0.657]
+C(cohort)[T.2]  0.0030  0.0528  0.9548  [-0.101 ; 0.107]
+C(cohort)[T.3]  0.0708  0.0534  0.1844  [-0.034 ; 0.175]
+C(round)[T.2]   0.0919  0.0428  0.0318   [0.008 ; 0.176]
+days            0.0008  0.0007  0.2997  [-0.001 ; 0.002]
+variance : couple 0.0000 (0%), nid (dans couple) 0.0098 (46%), photo (résidu) 0.0117 (54%)
 
-### cellH_26mm ~ C(cohort) + C(round) + days   (104 photos, 37 nids, 24 couples)
+### cellH_26mm ~ C(cohort) + C(round) + days   (104 photos, 38 nids, 24 couples)
                   coef      ES       p              IC95
-Intercept       0.5018  0.0483  0.0000   [0.407 ; 0.596]
-C(cohort)[T.2]  0.0200  0.0472  0.6724  [-0.073 ; 0.113]
-C(cohort)[T.3]  0.0877  0.0478  0.0668  [-0.006 ; 0.181]
-C(round)[T.2]   0.0806  0.0382  0.0348   [0.006 ; 0.156]
-days            0.0004  0.0007  0.5161  [-0.001 ; 0.002]
-variance : couple 0.0000 (0%), nid (dans couple) 0.0076 (43%), photo (résidu) 0.0099 (57%)
+Intercept       0.4984  0.0477  0.0000   [0.405 ; 0.592]
+C(cohort)[T.2]  0.0216  0.0470  0.6462  [-0.071 ; 0.114]
+C(cohort)[T.3]  0.0930  0.0473  0.0493   [0.000 ; 0.186]
+C(round)[T.2]   0.0878  0.0375  0.0193   [0.014 ; 0.161]
+days            0.0002  0.0007  0.7247  [-0.001 ; 0.002]
+variance : couple 0.0000 (0%), nid (dans couple) 0.0077 (45%), photo (résidu) 0.0093 (55%)
 
 ## Q2 — Signature du couple (répétabilité entre ses deux nids)
-mix_12mm   : R = -0.28 [IC95 bootstrap -0.72 ; 0.41], 13 couples ; Spearman ronde 1 vs 2 = -0.04 (p = 0.901)
-cellH_26mm : R = -0.24 [IC95 bootstrap -0.66 ; 0.41], 13 couples ; Spearman ronde 1 vs 2 = -0.30 (p = 0.316)
-strat_rho  : R = -0.20 [IC95 bootstrap -0.45 ; 0.12], 22 couples ; Spearman ronde 1 vs 2 = -0.35 (p = 0.111)
+mix_12mm   : R = -0.31 [IC95 bootstrap -0.72 ; 0.33], 14 couples ; Spearman ronde 1 vs 2 = -0.06 (p = 0.829)
+cellH_26mm : R = -0.26 [IC95 bootstrap -0.65 ; 0.33], 14 couples ; Spearman ronde 1 vs 2 = -0.26 (p = 0.375)
+strat_rho  : R = -0.23 [IC95 bootstrap -0.48 ; 0.09], 22 couples ; Spearman ronde 1 vs 2 = -0.39 (p = 0.075)
 
 ## Q3 — Couleurs récentes vers le centre (strat_rho > 0 ?)
 Photos avec rho > 0 : 61% sur 144
 
 ### strat_rho ~ 1   (144 photos, 46 nids, 24 couples)
              coef      ES    p             IC95
-Intercept  0.1105  0.0191  0.0  [0.073 ; 0.148]
-variance : couple 0.0006 (2%), nid (dans couple) 0.0063 (19%), photo (résidu) 0.0267 (79%)
+Intercept  0.1092  0.0198  0.0  [0.070 ; 0.148]
+variance : couple 0.0003 (1%), nid (dans couple) 0.0089 (26%), photo (résidu) 0.0249 (73%)
 
 ### strat_rho ~ C(cohort) + C(round) + days   (144 photos, 46 nids, 24 couples)
                   coef      ES       p              IC95
-Intercept       0.0153  0.0393  0.6970  [-0.062 ; 0.092]
-C(cohort)[T.2]  0.1091  0.0450  0.0152   [0.021 ; 0.197]
-C(cohort)[T.3]  0.1035  0.0437  0.0180   [0.018 ; 0.189]
-C(round)[T.2]   0.0287  0.0359  0.4251  [-0.042 ; 0.099]
-days            0.0004  0.0009  0.6951  [-0.001 ; 0.002]
-variance : couple 0.0000 (0%), nid (dans couple) 0.0053 (17%), photo (résidu) 0.0267 (83%)
+Intercept       0.0159  0.0404  0.6941  [-0.063 ; 0.095]
+C(cohort)[T.2]  0.1106  0.0466  0.0176   [0.019 ; 0.202]
+C(cohort)[T.3]  0.1032  0.0451  0.0222   [0.015 ; 0.192]
+C(round)[T.2]   0.0209  0.0371  0.5722  [-0.052 ; 0.094]
+days            0.0006  0.0009  0.5273  [-0.001 ; 0.002]
+variance : couple 0.0000 (0%), nid (dans couple) 0.0067 (21%), photo (résidu) 0.0254 (79%)
 
 Centralité médiane par couleur (0 = bord, 1 = centre), photos où la couleur fait >= 2 % :
 centrality_orange    0.28

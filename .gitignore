@@ -4,6 +4,7 @@ data/
 02_Left/
 03_Right/
 05_Top/
+05_Top_old/
 old/
 *.zip
 
@@ -31,3 +32,6 @@ kit/top_views_kit/guide/*.out
 kit/top_views_kit/results*/
 !kit/top_views_kit/data/
 kit/top_views_kit/data/overlays/
+
+# archives of superseded outputs (kept locally; older versions are also in git history)
+outputs/archive/

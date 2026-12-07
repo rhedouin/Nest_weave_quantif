@@ -18,7 +18,7 @@ import pandas as pd
 from PIL import ExifTags, Image
 
 ROUND_GAP_DAYS = 45  # 304: 02/05 -> 13/06 is one round (42 d), 13/06 -> 02/08 is not (50 d)
-NAME = re.compile(r"(\d+)_([a-z]+)_(\d{8})(?: \((\d+)\))?$")
+NAME = re.compile(r"(\d+)_([a-z]+)_(\d{8})(?: \((\d+)\)|(_backup))?$")  # "_backup" = 2nd take (Dec. 2026 renaming)
 
 
 def exif(path):
@@ -44,7 +44,7 @@ def main():
         for f in sorted(Path(d).glob("*.JPG")):
             m = NAME.match(f.stem)
             rows.append({"path": str(f), "nest": m and m.group(1), "view": m and m.group(2),
-                         "date": m and m.group(3), "take": int(m.group(4)) if m and m.group(4) else 1,
+                         "date": m and m.group(3), "take": int(m.group(4)) if m and m.group(4) else 2 if m and m.group(5) else 1,
                          **exif(f), "md5": md5(f)})
     df = pd.DataFrame(rows)
     df["same_file_as"] = df.groupby("md5").path.transform(lambda s: ";".join(s) if len(s) > 1 else "")
@@ -73,7 +73,9 @@ def main():
     df["date_file"] = df.date
     df["date"] = [f[1] for f in found]
     df["pair"] = [nid[4:7] if nid else n for nid, n in zip(df.nest_id, df.nest)]
-    unknown = df[(df.date < "20251201") & (df.nest_id == "")]
+    # since 2026-12-04 the C1R1 top photos are named with the pair number: not a missing code
+    c1_pairs = {nid[4:7] for nid in c1.nest_id}
+    unknown = df[(df.date < "20251201") & (df.nest_id == "") & ~df.nest.isin(c1_pairs)]
     if len(unknown):
         print("ATTENTION codes photo de C1R1 absents de la table :", sorted(set(unknown.path)))
     # the same file filed under two codes of one nest (104 / 207): keep one copy

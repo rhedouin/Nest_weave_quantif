@@ -892,3 +892,38 @@ figures `outputs/figs/`) :
   - `GUIDE.pdf` en double supprimé.
   - Les images d'exemple restent en local, ignorées par git.
   - Pour rafraîchir les données du kit : copier `outputs/top/metrics_v7f.csv` vers `data/metrics_top.csv`. `validation_points.csv` = `validation_points_top/points.csv` + `predictions.csv` + les réponses de `annotations/validations_top_RH_20261126.json` (colonne `truth`).
+
+### 2026-12-04 → 07 — Analyse complète refaite après la mise à jour de 05_Top par Marie
+- **Ce qui a changé** (empreintes md5 et comparaison des pixels, `05_Top_old/` gardé tel quel) :
+  - Aucune photo n'a changé de pixels.
+  - 24 photos de C1R1 sont renommées : code photo → numéro de couple. Leur attribution ne change pas, la table `c1r1_photocodes` les rangeait déjà au bon couple.
+  - 2 photos de 304 sont redatées : 02/08 → 08/05 et 15/08 → 15/05. Elles passent du nid 2 au nid 1, qui a maintenant 4 séances, comme le nid 2.
+  - 10 photos n'ont changé que leurs EXIF (orientation ou date). Les lecteurs d'image n'en tiennent pas compte, vérifié.
+  - `207 (2)` est devenu `_backup` ; `309 (2)` est supprimé. Les deux étaient déjà exclus.
+  - Table de correspondance : `metadata/top_renames_20261204.csv`.
+- **Rien n'est supprimé.**
+  - Les anciennes sorties sont dans `outputs/archive/2026-12-04_avant_maj_05Top/` : inventaire, échelles, métriques, `seg_v7f`, points et prédictions de validation, rapport, données et guide du kit, page d'annotation. Ce dossier est dans le .gitignore.
+  - Les fichiers d'annotation ne sont pas réécrits. `nestweave/renames.canonical()` traduit les anciens noms à la lecture, dans `load_annotations`, `merge_scale` et `make_annotation_page`.
+- **Corrections de code :**
+  - `inventory.py` accepte le suffixe `_backup` (2e prise, exclue).
+  - `inventory.py` ne signale plus comme manquants les noms C1R1 qui portent déjà le numéro de couple.
+  - Dans `make_annotation_page.py`, `178_top_20251118` devient `107_top_20251118`.
+- **Chaîne relancée en entier.** Chaque étape a été vérifiée contre l'ancienne version :
+  - inventaire (173 vues du dessus, 49 nids) ;
+  - échelle : identique sur les 173 photos ;
+  - réentraînement de v7f sur les mêmes rectangles (`models/experiments/v7f_rh_20261204.joblib`) : 0 pixel différent ;
+  - segmentation à zéro (`top_metrics_v7f_20261204.log`) : 0 carte de classes différente, toutes les métriques par photo identiques ;
+  - validation : nouveau script `scripts/repredict_validation.py`, testé sur l'ancienne segmentation (370/370 prédictions retrouvées). Mêmes 370 prédictions, précision 0,92 inchangée ;
+  - statistiques, figures, rapport, kit.
+- **Ce qui change dans les résultats** (le nid 1 de 304 a maintenant un mélange défini : 38 nids et 14 couples avec les deux nids, au lieu de 37 et 13) :
+  - Effet ronde 2 à 12 mm : +0,09, p = 0,032 (avant +0,08, p = 0,064).
+  - p < 0,05 à 6 échelles sur 10 (avant 1 sur 10).
+  - Mais l'effet dépend de la façon de modéliser le temps : +0,08 (p = 0,10) avec un effet par numéro de photo, +0,09 (p = 0,07) sur les photos 1 à 3. Il reste donc une tendance.
+  - Variance nid / photo : 46 / 54 % (avant 44 / 56 %).
+  - Répétabilité : −0,31 sur 14 couples.
+  - Le ρ ordre ↔ centre (0,11) est inchangé.
+- **Rapport** (`reports/top_views/main.pdf`, 11 p.) :
+  - nouveau paragraphe « Data revision » et tableau avant / après (`tables/revision.tex`, produit par `make_top_report.py`) ;
+  - phrases réécrites : résumé, effet ronde, effet du temps (montée de la photo 1 aux photos 2–4, puis plateau), parts de variance, nombre de couples pour la répétabilité.
+- **Kit** : données rafraîchies ; `guide.pdf` mis à jour avec les nouveaux chiffres.
+- **À signaler à Marie** : la date EXIF diffère de celle du nom pour `101_*_20260626` (EXIF 22/06) et `203_*_20260226` (EXIF 04/03), sur les 3 vues à chaque fois. L'EXIF de `109_top_20251112` est maintenant au 14/08/2026 (fichier réenregistré).

@@ -11,10 +11,14 @@ Output: outputs/top/scale_top_final.csv, source = manual / auto / missing.
 import json
 from pathlib import Path
 
+import sys
+
 import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from nestweave.renames import canonical  # noqa: E402  (05_Top renamed on 2026-12-04)
 # gap typed wrongly while the page kept the previous photo's value (bug fixed on
 # 2026-11-25): both were clicked from 0 to 80 mm, and with 80 they match the
 # automatic fit to 0.2 %
@@ -26,6 +30,7 @@ def main():
     manual = {}
     for f in sorted((ROOT / "annotations").glob("annotations_top_*.json")):
         for path, u in json.loads(f.read_text()).get("ruler", {}).items():
+            path = canonical(path)
             (x0, y0), (x1, y1) = u["pts"]
             mm = GAP_FIX.get(path, u["mm"])
             manual[path] = (np.hypot(x1 - x0, y1 - y0) / mm, f.name)

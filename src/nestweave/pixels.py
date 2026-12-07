@@ -170,7 +170,8 @@ def load_annotations(path):
     """{image path: [rect, ...]}. Accepts the page export {"rects": ..., "ruler": ...} too."""
     d = json.loads(Path(path).read_text())
     d = d["rects"] if "rects" in d else d
-    return {k: v for k, v in d.items() if not k.startswith("_")}  # "_note": comment
+    from .renames import canonical   # photos renamed in 05_Top on 2026-12-04
+    return {canonical(k): v for k, v in d.items() if not k.startswith("_")}  # "_note": comment
 
 
 def colorize(labels):

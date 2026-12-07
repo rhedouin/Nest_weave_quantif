@@ -235,6 +235,41 @@ def models(d):
     return m
 
 
+ARCHIVE = ROOT / "outputs/archive/2026-12-04_avant_maj_05Top"
+
+
+def revision(new):
+    """Key results before / after Marie's update of 05_Top (2026-12-04) -> tables/revision.tex."""
+    f = ARCHIVE / "outputs_top/metrics_v7f.csv"
+    if not f.exists():
+        return
+    old = stats_top.load(TAG, f)
+    rng = np.random.default_rng(0)
+
+    def key(d):
+        k = {}
+        k["photos / nests / pairs"] = f"{len(d)} / {d.nest_id.nunique()} / {d.pair.nunique()}"
+        k["photos with mixing defined"] = str(int(d.mix_12mm.notna().sum()))
+        k["median $M$(12\\,mm)"] = f2(d.mix_12mm.median())
+        for col, lab in [("mix_12mm", "$M$(12\\,mm)"), ("cellH_26mm", "cell entropy 26\\,mm")]:
+            r = stats_top.mixed(f"{col} ~ C(cohort) + C(round) + days", d, [])
+            t = "C(round)[T.2]"
+            k[f"round 2 effect, {lab} ($p$)"] = f"{r.fe_params[t]:+.3f} ({f2(r.pvalues[t], 3)})"
+            k[f"days effect, {lab} ($p$)"] = f"{r.fe_params['days']:+.4f} ({f2(r.pvalues['days'], 3)})"
+            v = np.array([float(r.cov_re.iloc[0, 0]), float(r.vcomp[0]), float(r.scale)])
+            v = 100 * v / v.sum()
+            k[f"variance pair / nest / photo, {lab} (\\%)"] = f"{v[0]:.0f} / {v[1]:.0f} / {v[2]:.0f}"
+        r0 = stats_top.mixed("strat_rho ~ 1", d, [])
+        k["mean order--centre $\\rho$"] = f2(r0.fe_params["Intercept"])
+        r, lo, hi, n, rho, _ = stats_top.repeatability(d, "mix_12mm", rng)
+        k["repeatability $R$, $M$(12\\,mm) (pairs)"] = f"{r:+.2f} ({n})"
+        return k
+
+    a, b = key(old), key(new)
+    rows = [f"{q} & {a[q]} & {b[q]}" + (" & changed" if a[q] != b[q] else " & ") + " \\\\" for q in a]
+    (OUT / "tables/revision.tex").write_text("\n".join(rows) + "\n")
+
+
 def main():
     (OUT / "figs").mkdir(parents=True, exist_ok=True)
     (OUT / "tables").mkdir(exist_ok=True)
@@ -274,6 +309,7 @@ def main():
     m.update(validation())
     m.update(models(d))
     (OUT / "tables/values.tex").write_text(macros(m))
+    revision(d)
     fig_examples()
     fig_mixing_example(d)
     fig_centrality(d)
